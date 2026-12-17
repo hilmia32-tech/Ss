@@ -475,6 +475,11 @@ on:
   workflow_dispatch:
   push:
     branches: [ main, master ]
+    paths-ignore:
+      - 'apk/**'
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -504,11 +509,35 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon --stacktrace
 
-      - name: Upload APK
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v7
         with:
           name: brimo-helper-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+
+      - name: Commit APK to Repo (apk/)
+        continue-on-error: true
+        run: |
+          mkdir -p apk
+          cp app/build/outputs/apk/debug/app-debug.apk apk/brimo-qris-helper-debug.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apk/brimo-qris-helper-debug.apk
+          if ! git diff --cached --quiet; then
+            git commit -m "Tambahkan APK hasil build otomatis [skip ci]"
+            git push
+          fi
+
+      - name: Publish APK to GitHub Releases
+        continue-on-error: true
+        env:
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view latest-apk >/dev/null 2>&1; then
+            gh release upload latest-apk apk/brimo-qris-helper-debug.apk --clobber
+          else
+            gh release create latest-apk apk/brimo-qris-helper-debug.apk --title "BRImo Helper APK" --notes "APK Android AccessibilityService siap pasang."
+          fi
 `;
 
   return [
