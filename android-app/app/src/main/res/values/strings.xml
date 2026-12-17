@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">BRImo Helper</string>
+    <string name="accessibility_service_description">Menjalankan urutan klik otomatis setelah layanan diaktifkan pengguna.</string>
+</resources>
