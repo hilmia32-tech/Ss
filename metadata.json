@@ -1,0 +1,6 @@
+{
+  "name": "BRImo Helper Studio",
+  "description": "Studio konfigurasi, simulator koordinat sentuh, dan generator proyek Android AccessibilityService untuk otomatisasi langkah BRImo QRIS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
